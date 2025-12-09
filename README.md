@@ -74,64 +74,52 @@ StockOnHand2Cash/
     └── workflows/
         └── ci.yml
 ```
-🧠 AI Implementation (Stock Analyst & Assistant)
-1. AI Configuration
+# 🧠 AI Implementation (Stock Analyst & Assistant)
+
+# 1. AI Configuration
 
 AI is configured in backend-dotnet/StockOnHand2Cash.Api/appsettings.json:
-
+```
 "Ai": {
   "Provider": "openai",
   "ApiKey": "YOUR_AI_API_KEY",
   "Model": "gpt-4.1-mini",
   "BaseUrl": "https://api.openai.com/v1/chat/completions"
 }
+```
 
-
-Provider – logical name (currently not used in code, but good for future multi-provider support).
-
-ApiKey – your OpenAI (or compatible) API key.
-
-Model – e.g., gpt-4.1-mini, gpt-4.1, or any chat model your provider supports.
-
-BaseUrl – any OpenAI-compatible chat completion endpoint.
+- Provider – logical name (currently not used in code, but good for future multi-provider support).
+- ApiKey – your OpenAI (or compatible) API key.
+- Model – e.g., gpt-4.1-mini, gpt-4.1, or any chat model your provider supports.
+- BaseUrl – any OpenAI-compatible chat completion endpoint.
 
 If Ai:ApiKey is empty, the backend returns a friendly message:
+```
 "AI API key is not configured. Please set Ai:ApiKey in appsettings.json."
+```
 
-2. AI Backend Architecture
+# 2. AI Backend Architecture
 Core AI classes:
-
-AiClient
-
-AiStockAnalystService
-
-AiQuery model (can be extended to store Q/A history)
+- AiClient
+- AiStockAnalystService
+- AiQuery model (can be extended to store Q/A history)
 
 AiClient.cs
 
-Wraps HttpClient and calls the OpenAI-style Chat Completion API.
-
-Sends messages as an array:
-
-{ role: "system" | "user" | "assistant", content: "..." }
+- Wraps HttpClient and calls the OpenAI-style Chat Completion API.
+- Sends messages as an array:
+- { role: "system" | "user" | "assistant", content: "..." }
 
 Extracts choices[0].message.content from the JSON.
 
 AiStockAnalystService.cs
-
-Pulls live metrics from EF Core:
-
-Total products
-
-Total orders
-
-Total revenue
-
-Top 10 best-selling items
-
-Serializes this context as JSON and sends it into the AI as part of the prompt.
-
-The system prompt is designed as a “senior commerce back-office analyst for an e-commerce cosmetics brand” so answers are domain-specific.
+- Pulls live metrics from EF Core:
+- Total products
+- Total orders
+- Total revenue
+- Top 10 best-selling items
+- Serializes this context as JSON and sends it into the AI as part of the prompt.
+- The system prompt is designed as a “senior commerce back-office analyst for an e-commerce cosmetics brand” so answers are domain-specific.
 
 AI Flow (High Level)
 flowchart TD
